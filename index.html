@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Korean Verb Endings Drill</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --surface: #16213e;
+    --card: #0f3460;
+    --accent: #e94560;
+    --text: #eee;
+    --muted: #8892b0;
+    --success: #64ffda;
+    --error: #ff6b6b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .container {
+    max-width: 720px;
+    width: 100%;
+    margin-top: 1rem;
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    font-size: 1.6rem;
+  }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .setup-group { margin-bottom: 1.2rem; }
+  .setup-group > label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: .4rem;
+    color: var(--muted);
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: .6rem .8rem;
+    border: 1px solid #334;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+
+  .radio-group { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .radio-group label {
+    background: var(--surface);
+    padding: .5rem 1rem;
+    border-radius: 6px;
+    border: 1px solid #334;
+    cursor: pointer;
+    font-size: .95rem;
+    flex: 1;
+    text-align: center;
+    transition: .15s;
+  }
+  .radio-group input { display: none; }
+  .radio-group label:has(input:checked) {
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: .75rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+    margin-top: .6rem;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { opacity: .9; }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-secondary { background: var(--card); color: var(--text); }
+  .btn-secondary:hover { background: #1a4a8a; }
+  .btn-outline {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid #334;
+  }
+  .btn-outline:hover { background: var(--surface); color: var(--text); }
+
+  /* Setup table */
+  .setup-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .setup-table th {
+    text-align: left;
+    padding: .65rem .8rem;
+    background: var(--card);
+    color: var(--muted);
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-weight: 600;
+  }
+  .setup-table th.col-check, .setup-table td.col-check {
+    text-align: center;
+    width: 90px;
+  }
+  .setup-table td {
+    padding: .55rem .8rem;
+    border-top: 1px solid #223;
+    font-size: .95rem;
+  }
+  .setup-table td.col-check input {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+  .setup-table tr:hover td { background: rgba(255,255,255,.02); }
+
+  /* Quiz */
+  .phase-banner {
+    text-align: center;
+    background: var(--card);
+    padding: .6rem;
+    border-radius: 6px;
+    margin-bottom: 1.2rem;
+    font-size: .9rem;
+    color: var(--muted);
+  }
+  .phase-banner strong { color: var(--text); }
+  .prompt-word {
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin: 1.5rem 0 1rem;
+    min-height: 3rem;
+  }
+  .prompt-sub {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+    font-size: 1rem;
+  }
+  .answer-input {
+    width: 100%;
+    padding: .8rem 1rem;
+    border: 2px solid #334;
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.2rem;
+    text-align: center;
+  }
+  .answer-input:focus { outline: none; border-color: var(--accent); }
+  .answer-input.correct { border-color: var(--success); }
+  .answer-input.wrong { border-color: var(--error); }
+
+  .feedback {
+    text-align: center;
+    min-height: 1.8rem;
+    margin-top: .8rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .feedback.correct { color: var(--success); }
+  .feedback.wrong { color: var(--error); }
+
+  .progress-bar {
+    margin-top: 1.2rem;
+    background: var(--surface);
+    border-radius: 4px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar .fill {
+    height: 100%;
+    background: var(--success);
+    transition: width .3s;
+  }
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    margin-top: .4rem;
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  /* Multiple choice */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .6rem;
+    margin-top: 1rem;
+  }
+  .choice {
+    padding: 1rem;
+    background: var(--surface);
+    border: 2px solid #334;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: .15s;
+    text-align: center;
+  }
+  .choice:hover { border-color: var(--accent); }
+  .choice.correct { background: rgba(100,255,218,.15); border-color: var(--success); }
+  .choice.wrong { background: rgba(255,107,107,.15); border-color: var(--error); }
+  .choice:disabled { cursor: not-allowed; }
+
+  /* Results */
+  .results-card {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+  .results-card h2 {
+    text-align: center;
+    margin-bottom: 1rem;
+    color: var(--success);
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: .4rem 0;
+    border-bottom: 1px solid #223;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--muted); }
+  .stat-value { font-weight: 600; }
+
+  .instructions {
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.2rem;
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen" class="screen active">
+    <h1>Korean Verb Endings Drill</h1>
+
+    <div class="instructions">
+      Pick which verb sets you want to study. For each set, choose any combination of vocab practice
+      (drill the meanings), ending practice (drill the conjugation for that set), and final quiz
+      (mixed-up review). Selecting ending practice automatically includes the set in the final quiz.
+    </div>
+
+    <div class="setup-group">
+      <label>Verb Sets</label>
+      <table class="setup-table" id="setup-table">
+        <thead>
+          <tr>
+            <th>Set</th>
+            <th class="col-check">Vocab</th>
+            <th class="col-check">Endings</th>
+            <th class="col-check">Final</th>
+          </tr>
+        </thead>
+        <tbody id="setup-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="setup-group">
+      <label>Correct answers to master each item</label>
+      <input type="number" id="mastery-input" value="3" min="1" max="20">
+    </div>
+
+    <div class="setup-group">
+      <label>Final quiz format</label>
+      <div class="radio-group">
+        <label><input type="radio" name="final-format" value="both" checked><span>Both</span></label>
+        <label><input type="radio" name="final-format" value="choice"><span>Multiple choice</span></label>
+        <label><input type="radio" name="final-format" value="type"><span>Type the answer</span></label>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="start-btn">Start</button>
+  </div>
+
+  <!-- QUIZ SCREEN (used by vocab, conjugation learning, and type-final) -->
+  <div id="quiz-screen" class="screen">
+    <div class="phase-banner" id="phase-banner"></div>
+    <div class="prompt-word" id="prompt-word"></div>
+    <div class="prompt-sub" id="prompt-sub"></div>
+    <input type="text" class="answer-input" id="answer-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer...">
+    <div class="feedback" id="feedback"></div>
+    <div class="progress-bar"><div class="fill" id="progress-fill"></div></div>
+    <div class="progress-text">
+      <span id="progress-left"></span>
+      <span id="progress-right"></span>
+    </div>
+  </div>
+
+  <!-- CHOICE SCREEN (multiple-choice final quiz) -->
+  <div id="choice-screen" class="screen">
+    <div class="phase-banner" id="choice-banner"></div>
+    <div class="prompt-word" id="choice-prompt"></div>
+    <div class="prompt-sub" id="choice-sub"></div>
+    <div class="choices" id="choice-buttons"></div>
+    <div class="feedback" id="choice-feedback"></div>
+    <div class="progress-bar"><div class="fill" id="choice-progress-fill"></div></div>
+    <div class="progress-text">
+      <span id="choice-progress-left"></span>
+      <span id="choice-progress-right"></span>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="results-screen" class="screen">
+    <h1>Done!</h1>
+    <div class="results-card">
+      <h2 id="results-heading">All Phases Complete</h2>
+      <div id="results-body"></div>
+    </div>
+    <button class="btn btn-secondary" id="restart-btn">Start Over</button>
+  </div>
+
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+
+// --- Data structures ---
+// manifest: [{ id, title, file }]
+// loadedSets: { id -> [{infinitive, english, present, distractors:[3]}] }
+let manifest = [];
+let loadedSets = {};
+
+// Configuration captured at start
+let mastery = 3;
+let finalFormat = 'both';
+
+// Phase pipeline: array of phase descriptors, processed in order
+// Phase types: 'vocab', 'conjugation', 'choice-final', 'type-final'
+let phaseQueue = [];
+let currentPhaseIdx = -1;
+let phaseStats = []; // { name, attempts, correct }
+
+// --- Per-phase state (typed/vocab/conjugation) ---
+let streak = {};
+let remaining = [];
+let answerMap = {};   // promptKey -> accepted answer string (slash-delimited ok)
+let promptMeta = {};  // promptKey -> { sub: subtitle string }
+let roundWords = [];
+let roundIdx = 0;
+let totalWords = 0;
+let waitingNext = false;
+
+// --- Per-phase state (choice) ---
+let choiceItems = [];     // [{infinitive, correct, choices:[4 shuffled], stats}]
+let choiceIdx = 0;
+let choiceTotal = 0;
+let choiceCorrectCount = 0;
+let choiceAttempts = 0;
+let choiceLocked = false;
+
+// --- Utilities ---
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+function normalize(s) { return s.trim().toLowerCase(); }
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(`#${id}`).classList.add('active');
+}
+
+// --- CSV parsing ---
+function parseManifest(text) {
+  const out = [];
+  for (const line of text.trim().split('\n')) {
+    const parts = line.split(',').map(s => s.trim());
+    if (parts.length >= 3 && parts[0]) {
+      out.push({ id: parts[0], title: parts[1], file: parts[2] });
+    }
+  }
+  return out;
+}
+
+function parseVerbCSV(text) {
+  // infinitive,english,present,bad1,bad2,bad3
+  const out = [];
+  for (const line of text.trim().split('\n')) {
+    const parts = line.split(',').map(s => s.trim());
+    if (parts.length >= 3 && parts[0]) {
+      out.push({
+        infinitive: parts[0],
+        english: parts[1],
+        present: parts[2],
+        distractors: parts.slice(3, 6).filter(Boolean),
+      });
+    }
+  }
+  return out;
+}
+
+async function loadManifest() {
+  const res = await fetch('manifest.csv');
+  manifest = parseManifest(await res.text());
+  renderSetupTable();
+}
+
+async function ensureSetLoaded(id) {
+  if (loadedSets[id]) return;
+  const entry = manifest.find(m => m.id === id);
+  if (!entry) throw new Error('Unknown set: ' + id);
+  const res = await fetch(entry.file);
+  loadedSets[id] = parseVerbCSV(await res.text());
+}
+
+// --- Setup screen ---
+function renderSetupTable() {
+  const tbody = $('#setup-tbody');
+  tbody.innerHTML = '';
+  for (const m of manifest) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${esc(m.title)}</td>
+      <td class="col-check"><input type="checkbox" data-role="vocab" data-id="${m.id}"></td>
+      <td class="col-check"><input type="checkbox" data-role="endings" data-id="${m.id}"></td>
+      <td class="col-check"><input type="checkbox" data-role="final" data-id="${m.id}"></td>
+    `;
+    tbody.appendChild(tr);
+  }
+  // When endings is checked, force final on too
+  tbody.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.role === 'endings' && t.checked) {
+      const finalBox = tbody.querySelector(`input[data-role="final"][data-id="${t.dataset.id}"]`);
+      if (finalBox) finalBox.checked = true;
+    }
+  });
+}
+
+function readSelections() {
+  const tbody = $('#setup-tbody');
+  const sel = { vocab: [], endings: [], final: [] };
+  for (const box of tbody.querySelectorAll('input[type="checkbox"]')) {
+    if (box.checked) sel[box.dataset.role].push(box.dataset.id);
+  }
+  return sel;
+}
+
+// --- Phase pipeline ---
+async function buildPhaseQueue(sel) {
+  const allIds = new Set([...sel.vocab, ...sel.endings, ...sel.final]);
+  for (const id of allIds) await ensureSetLoaded(id);
+
+  phaseQueue = [];
+
+  // 1. Vocab quiz — one combined phase across all vocab-selected sets, both directions
+  if (sel.vocab.length > 0) {
+    const pool = [];
+    for (const id of sel.vocab) pool.push(...loadedSets[id]);
+    phaseQueue.push({ type: 'vocab', dir: 'ko-en', pool, label: 'Vocab: Korean → English' });
+    phaseQueue.push({ type: 'vocab', dir: 'en-ko', pool, label: 'Vocab: English → Korean' });
+  }
+
+  // 2. Conjugation learning quizzes — one phase per ending-selected set, in manifest order
+  const orderedEndings = manifest.map(m => m.id).filter(id => sel.endings.includes(id));
+  for (const id of orderedEndings) {
+    const entry = manifest.find(m => m.id === id);
+    phaseQueue.push({
+      type: 'conjugation',
+      pool: loadedSets[id],
+      label: `Endings: ${entry.title}`,
+    });
+  }
+
+  // 3. Final quizzes
+  if (sel.final.length > 0) {
+    const orderedFinal = manifest.map(m => m.id).filter(id => sel.final.includes(id));
+    const finalPool = [];
+    for (const id of orderedFinal) finalPool.push(...loadedSets[id]);
+    if (finalFormat === 'choice' || finalFormat === 'both') {
+      phaseQueue.push({ type: 'choice-final', pool: finalPool, label: 'Final Quiz: Multiple Choice' });
+    }
+    if (finalFormat === 'type' || finalFormat === 'both') {
+      phaseQueue.push({ type: 'type-final', pool: finalPool, label: 'Final Quiz: Type the Conjugation' });
+    }
+  }
+}
+
+function startNextPhase() {
+  currentPhaseIdx++;
+  if (currentPhaseIdx >= phaseQueue.length) {
+    showResults();
+    return;
+  }
+  const phase = phaseQueue[currentPhaseIdx];
+  phaseStats.push({ name: phase.label, attempts: 0, correct: 0 });
+  if (phase.type === 'vocab') startVocabPhase(phase);
+  else if (phase.type === 'conjugation') startConjugationPhase(phase);
+  else if (phase.type === 'type-final') startTypeFinalPhase(phase);
+  else if (phase.type === 'choice-final') startChoicePhase(phase);
+}
+
+// --- Typed phases (vocab / conjugation / type-final) share machinery ---
+function startTypedPhase(label, items, getPrompt, getAnswer, getSub) {
+  streak = {};
+  answerMap = {};
+  promptMeta = {};
+  remaining = [];
+  const keys = [];
+  for (const it of items) {
+    // For duplicate prompts in pool (rare), suffix uniqueness with index
+    let key = getPrompt(it);
+    let i = 2;
+    while (key in streak) key = getPrompt(it) + ' #' + (i++);
+    streak[key] = 0;
+    answerMap[key] = getAnswer(it);
+    promptMeta[key] = { sub: getSub ? getSub(it) : '' };
+    keys.push(key);
+  }
+  totalWords = keys.length;
+  shuffle(keys);
+  remaining = keys;
+  roundWords = [];
+  roundIdx = 0;
+  $('#phase-banner').innerHTML = `<strong>${esc(label)}</strong> &mdash; master each ${mastery}×`;
+  $('#feedback').textContent = '';
+  $('#feedback').className = 'feedback';
+  $('#answer-input').value = '';
+  $('#answer-input').className = 'answer-input';
+  showScreen('quiz-screen');
+  $('#answer-input').focus();
+  showNextTyped();
+}
+
+function startVocabPhase(phase) {
+  const isKoEn = phase.dir === 'ko-en';
+  startTypedPhase(
+    phase.label,
+    phase.pool,
+    it => isKoEn ? it.infinitive : it.english,
+    it => isKoEn ? it.english : it.infinitive,
+    null,
+  );
+}
+
+function startConjugationPhase(phase) {
+  startTypedPhase(
+    phase.label,
+    phase.pool,
+    it => it.infinitive,
+    it => it.present,
+    it => it.english,
+  );
+}
+
+function startTypeFinalPhase(phase) {
+  startTypedPhase(
+    phase.label,
+    phase.pool,
+    it => it.infinitive,
+    it => it.present,
+    it => it.english,
+  );
+}
+
+function showNextTyped() {
+  if (remaining.length === 0) {
+    finishCurrentPhase();
+    return;
+  }
+  if (roundIdx >= roundWords.length) {
+    roundWords = [...remaining];
+    shuffle(roundWords);
+    roundIdx = 0;
+  }
+  while (roundIdx < roundWords.length && !remaining.includes(roundWords[roundIdx])) {
+    roundIdx++;
+  }
+  if (roundIdx >= roundWords.length) {
+    roundWords = [...remaining];
+    shuffle(roundWords);
+    roundIdx = 0;
+  }
+  const word = roundWords[roundIdx];
+  // Strip any " #2" disambiguator added in startTypedPhase
+  const display = word.replace(/ #\d+$/, '');
+  $('#prompt-word').textContent = display;
+  $('#prompt-sub').textContent = promptMeta[word]?.sub || '';
+  $('#answer-input').value = '';
+  $('#answer-input').className = 'answer-input';
+  $('#answer-input').focus();
+  updateTypedProgress();
+}
+
+function checkTypedAnswer() {
+  const word = roundWords[roundIdx];
+  const answer = $('#answer-input').value;
+  const correctRaw = answerMap[word];
+  const accepted = correctRaw.split('/').map(normalize);
+  const stats = phaseStats[currentPhaseIdx];
+  stats.attempts++;
+
+  if (accepted.includes(normalize(answer))) {
+    streak[word]++;
+    stats.correct++;
+    $('#answer-input').className = 'answer-input correct';
+    $('#feedback').className = 'feedback correct';
+    if (streak[word] >= mastery) {
+      remaining.splice(remaining.indexOf(word), 1);
+      $('#feedback').textContent = `Correct! (${streak[word]}/${mastery}) ✓ Mastered! [${remaining.length} left]`;
+    } else {
+      $('#feedback').textContent = `Correct! (${streak[word]}/${mastery}) [${remaining.length} left]`;
+    }
+    updateTypedProgress();
+    waitingNext = true;
+    setTimeout(() => {
+      waitingNext = false;
+      roundIdx++;
+      showNextTyped();
+    }, 600);
+  } else {
+    streak[word] = 0;
+    $('#feedback').innerHTML = `Wrong. Answer: <strong>${esc(correctRaw)}</strong> (streak reset)`;
+    $('#feedback').className = 'feedback wrong';
+    $('#answer-input').className = 'answer-input wrong';
+    waitingNext = true;
+  }
+}
+
+function updateTypedProgress() {
+  const mastered = totalWords - remaining.length;
+  const pct = totalWords > 0 ? (mastered / totalWords * 100) : 0;
+  $('#progress-fill').style.width = pct + '%';
+  $('#progress-left').textContent = `${mastered}/${totalWords} mastered`;
+  const stats = phaseStats[currentPhaseIdx];
+  const acc = stats.attempts > 0 ? (stats.correct / stats.attempts * 100).toFixed(0) : '---';
+  $('#progress-right').textContent = `Accuracy: ${acc}%`;
+}
+
+// --- Multiple-choice final phase ---
+function startChoicePhase(phase) {
+  const items = phase.pool.filter(it => it.distractors && it.distractors.length >= 3);
+  if (items.length === 0) {
+    // Nothing usable — skip
+    startNextPhase();
+    return;
+  }
+  choiceItems = items.map(it => {
+    const choices = [it.present, ...it.distractors.slice(0, 3)];
+    shuffle(choices);
+    return { infinitive: it.infinitive, english: it.english, correct: it.present, choices };
+  });
+  shuffle(choiceItems);
+  choiceIdx = 0;
+  choiceTotal = choiceItems.length;
+  choiceCorrectCount = 0;
+  choiceAttempts = 0;
+  choiceLocked = false;
+  $('#choice-banner').innerHTML = `<strong>${esc(phase.label)}</strong> &mdash; pick the correct present-tense form`;
+  $('#choice-feedback').textContent = '';
+  $('#choice-feedback').className = 'feedback';
+  showScreen('choice-screen');
+  renderChoiceQuestion();
+}
+
+function renderChoiceQuestion() {
+  if (choiceIdx >= choiceItems.length) {
+    finishCurrentPhase();
+    return;
+  }
+  const item = choiceItems[choiceIdx];
+  $('#choice-prompt').textContent = item.infinitive;
+  $('#choice-sub').textContent = item.english || '';
+  const container = $('#choice-buttons');
+  container.innerHTML = '';
+  item.choices.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = c;
+    b.addEventListener('click', () => handleChoiceClick(b, c, item));
+    container.appendChild(b);
+  });
+  $('#choice-feedback').textContent = '';
+  $('#choice-feedback').className = 'feedback';
+  choiceLocked = false;
+  updateChoiceProgress();
+}
+
+function handleChoiceClick(btn, value, item) {
+  if (choiceLocked) return;
+  choiceLocked = true;
+  choiceAttempts++;
+  const stats = phaseStats[currentPhaseIdx];
+  stats.attempts++;
+  const buttons = $('#choice-buttons').querySelectorAll('button');
+  buttons.forEach(b => { b.disabled = true; });
+
+  if (value === item.correct) {
+    btn.classList.add('correct');
+    choiceCorrectCount++;
+    stats.correct++;
+    $('#choice-feedback').textContent = 'Correct!';
+    $('#choice-feedback').className = 'feedback correct';
+  } else {
+    btn.classList.add('wrong');
+    buttons.forEach(b => { if (b.textContent === item.correct) b.classList.add('correct'); });
+    $('#choice-feedback').innerHTML = `Wrong. Correct: <strong>${esc(item.correct)}</strong>`;
+    $('#choice-feedback').className = 'feedback wrong';
+  }
+  updateChoiceProgress();
+  setTimeout(() => {
+    choiceIdx++;
+    renderChoiceQuestion();
+  }, value === item.correct ? 700 : 1500);
+}
+
+function updateChoiceProgress() {
+  const pct = choiceTotal > 0 ? (choiceIdx / choiceTotal * 100) : 0;
+  $('#choice-progress-fill').style.width = pct + '%';
+  $('#choice-progress-left').textContent = `${choiceIdx}/${choiceTotal}`;
+  const acc = choiceAttempts > 0 ? (choiceCorrectCount / choiceAttempts * 100).toFixed(0) : '---';
+  $('#choice-progress-right').textContent = `Accuracy: ${acc}%`;
+}
+
+// --- Finish / results ---
+function finishCurrentPhase() {
+  startNextPhase();
+}
+
+function showResults() {
+  showScreen('results-screen');
+  let totalAttempts = 0, totalCorrect = 0;
+  phaseStats.forEach(s => { totalAttempts += s.attempts; totalCorrect += s.correct; });
+  const accuracy = totalAttempts > 0 ? (totalCorrect / totalAttempts * 100).toFixed(1) : '0.0';
+  let html = '';
+  html += statRow('Total attempts', totalAttempts);
+  html += statRow('Correct', totalCorrect);
+  html += statRow('Overall accuracy', accuracy + '%');
+  phaseStats.forEach(s => {
+    const acc = s.attempts > 0 ? (s.correct / s.attempts * 100).toFixed(0) : '0';
+    html += statRow(s.name, `${s.correct}/${s.attempts} (${acc}%)`);
+  });
+  $('#results-body').innerHTML = html;
+}
+
+function statRow(label, value) {
+  return `<div class="stat-row"><span class="stat-label">${esc(label)}</span><span class="stat-value">${esc(String(value))}</span></div>`;
+}
+
+// --- Events ---
+$('#start-btn').addEventListener('click', async () => {
+  const sel = readSelections();
+  if (sel.vocab.length === 0 && sel.endings.length === 0 && sel.final.length === 0) {
+    alert('Pick at least one set and activity.');
+    return;
+  }
+  mastery = Math.max(1, parseInt($('#mastery-input').value) || 3);
+  finalFormat = document.querySelector('input[name="final-format"]:checked').value;
+  phaseStats = [];
+  currentPhaseIdx = -1;
+  try {
+    await buildPhaseQueue(sel);
+  } catch (e) {
+    alert('Failed to load verb data: ' + e.message);
+    return;
+  }
+  if (phaseQueue.length === 0) {
+    alert('Nothing selected to practice.');
+    return;
+  }
+  startNextPhase();
+});
+
+$('#answer-input').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (waitingNext) {
+    waitingNext = false;
+    roundIdx++;
+    showNextTyped();
+    return;
+  }
+  const val = $('#answer-input').value.trim();
+  if (val) checkTypedAnswer();
+});
+
+$('#restart-btn').addEventListener('click', () => {
+  showScreen('setup-screen');
+});
+
+// Init
+loadManifest();
+</script>
+</body>
+</html>
